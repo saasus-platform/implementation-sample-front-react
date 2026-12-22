@@ -1,17 +1,15 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { redirectToLogin } from "../pkce";
 
-// ログイン開始の受け口。
-// アプリ内でログインが必要になった箇所（未ログイン検知・ログアウト・
-// セッション切れなど）は、この /login へ遷移させる。
-// PKCE の開始処理（code_verifier 生成・code_challenge 付与・SaaSus の
-// ログイン画面へのリダイレクト）は pkce.ts の redirectToLogin に集約する。
+// PKCE ログインの開始と、SaaSus 側からの再開要求を受け付ける。
+// code_verifier の生成・保存とログイン画面への遷移は redirectToLogin で行う。
 const Login = () => {
+  const [error, setError] = useState(false);
   useEffect(() => {
-    void redirectToLogin();
+    void redirectToLogin().catch(() => setError(true));
   }, []);
 
-  return <></>;
+  return error ? <p role="alert">ログインを開始できませんでした。</p> : null;
 };
 
 export default Login;

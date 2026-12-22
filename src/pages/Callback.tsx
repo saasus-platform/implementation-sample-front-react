@@ -20,7 +20,8 @@ const Callback = () => {
   //
   // 【サンプルアプリ固有】通常ログインと PKCE の両方を試せるよう、
   // code_verifier の有無で送信方法を切り替えている。実際のアプリでは
-  // 採用した方式に応じて、どちらか一方だけを実装すればよい。
+  // 採用した方式に応じて、どちらか一方だけを実装すればよい。PKCE のみを
+  // 採用する場合は、code_verifier がないときにエラーとして扱う。
   const getToken = async (
     temporaryCode: string,
     codeVerifier: string | null
