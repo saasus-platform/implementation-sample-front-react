@@ -37,6 +37,21 @@ export const generatePkceParameters = async (): Promise<{
   };
 };
 
+// SaaSus 側から戻された場合は、元の画面を再開できるよう pkce_flow と
+// challenge を /pkce-resume へ渡す。通常の開始時はログイン URL に遷移する。
+export const buildLoginUrl = (loginUrl: string, codeChallenge: string, pkceFlow: string | null): URL => {
+  const url = new URL(loginUrl, window.location.origin);
+  if (pkceFlow !== null) {
+    url.pathname = "/pkce-resume";
+    url.search = "";
+    url.hash = "";
+    url.searchParams.set("pkce_flow", pkceFlow);
+  }
+  url.searchParams.set("code_challenge", codeChallenge);
+  url.searchParams.set("code_challenge_method", "S256");
+  return url;
+};
+
 // ログイン画面にリダイレクトする際、クエリパラメータをセットする
 export const redirectToLogin = async (): Promise<void> => {
   window.sessionStorage.removeItem(PKCE_CODE_VERIFIER_STORAGE_KEY);
@@ -47,9 +62,8 @@ export const redirectToLogin = async (): Promise<void> => {
     codeVerifier
   );
 
-  const loginUrl = new URL(LOGIN_URL, window.location.origin);
-  loginUrl.searchParams.set("code_challenge", codeChallenge);
-  loginUrl.searchParams.set("code_challenge_method", "S256");
+  const pkceFlow = new URLSearchParams(window.location.search).get("pkce_flow");
+  const loginUrl = buildLoginUrl(LOGIN_URL, codeChallenge, pkceFlow);
   window.location.assign(loginUrl.toString());
 };
 
